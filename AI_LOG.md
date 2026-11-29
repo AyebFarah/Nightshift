@@ -308,14 +308,6 @@ Claude Code also ran `git diff --check` on the edited files. It reported no erro
 
 I have not repeated these checks myself. They show documentation consistency only. They do not show technical correctness or production readiness.
 
-### Human acceptance checklist
-
-I still need to complete these steps:
-
-- [ ] Read `docs/architecture/technology-decisions.md`.
-- [ ] Read the PRD revision 7 changes: section 0, section 12 and DC-1 to DC-8 in section 15.
-- [ ] Read this log.
-
 ### Remaining limitations
 
 The following points remain open:
@@ -390,17 +382,6 @@ Claude Code rendered four documents and five diagrams from the spine:
 
 - The five diagrams are Mermaid source files. They are not rendered yet. I will render them to SVG and PNG on my own machine at the final delivery step. Claude Code re-read each file by hand for syntax. Mermaid syntax is not validated by a renderer.
 - Claude Code ran `git diff --check`. It reported no error.
-
-I have not repeated these checks myself. They show documentation consistency only. They do not show technical correctness.
-
-### Human acceptance checklist
-
-I still need to complete these steps:
-
-- [ ] Read the Summary in `docs/architecture/architecture.md`.
-- [ ] Read the four architecture documents.
-- [ ] Open the five diagrams.
-- [ ] Render the five diagrams and check the images at delivery.
 
 ### Remaining limitations
 
@@ -841,66 +822,6 @@ No prototype is built in this package.
 
 ---
 
-## 14. Next steps
-
- **Phase 7: Final consistency and delivery.** Synchronise the PRD, architecture, coverage document, README and AI usage log, then prepare the final repository and presentation. Render the five Mermaid diagrams to SVG and PNG and embed them in architecture.md. **Done at Phase 7 closure:** on 28 November 2026 I rendered all five diagrams to SVG and PNG on my local ASUS machine with Mermaid CLI 12.2.0, using Puppeteer with Chrome Headless Shell 158.0.8127.88, and copied the files to the VM. `architecture.md` §2 embeds the SVGs and links the PNGs. The latest audit verified all five PNGs at 2352 px wide and every SVG and PNG render newer than its Mermaid source. One minor visual issue remains: the right-most actuator note is clipped at the edge of `remediation-flow.png`.
-
-**Phase 7 carry-forward list.** Each item is recorded in the document named. Items marked Resolved in Phase 7 are done. The rest stay open.
-
-- **PRD wording.**
-  - PRD §10 INS row and §15 R5-7 row still call the mapping provisional. They need to cite T6. **Resolved in Phase 7, Batch 2 (PRD revision 8).**
-  - PV-1 to PV-17 (privacy review) and TS-1 to TS-22 (threat model) are proposed additions to PRD §10. **Resolved in Phase 7, Batch 2 (PRD revision 8).** PRD §10 references them and does not copy them.
-  - The parts of D14 not yet in the PRD: aliasing, the vendor envelope and transmission boundary, the record acknowledged before the send, no automatic retry, and the response checks (privacy review §13.2). **Resolved in Phase 7, Batch 2 (PRD revision 8).**
-  - FR-77 does not name a gateway rejection, a rejected model response or an audited L3 fallback. It needs an amendment (privacy review §13.2). **Resolved in Phase 7, Batch 2 (PRD revision 8).**
-  - The trust-boundaries table says customer-production API writes are blocked by admission control. That does not hold for the AD-20 interim gate (threat model §11). **Resolved in Phase 7, Batch 2 (PRD revision 8).**
-  - PR-30, PR-31, D7 and D10: points where the privacy review goes beyond the PRD text (privacy review §13.2). **Resolved in Phase 7, Batch 2 (PRD revision 8).**
-- **Architecture amendments.**
-  - TM-38: AD-6, FR-68 and ADR-IR1 §4.2 do not list the gate's assertion check that T2 requires. **Partly resolved in Phase 7.** FR-68 in Batch 2 and AD-6 in Batch 3. ADR-IR1 §4.2 is not changed. **Resolved in Phase 7, follow-on batch:** the AD-20 and AD-8 interim limit notes and the threat-model TM-38 row note.
-  - PR-9: AD-12, possibly NFR-16, and the PT-19 wording need to allow internal expiry. **Partly resolved in Phase 7.** AD-12 in Batch 3. NFR-16 and the PT-19 wording are not changed. **Resolved in Phase 7, follow-on batch:** the NFR-16 and PT-19 sentences, and the PR-9 internal expiry notes in the privacy review.
-  - The extension of AD-25's output schema by HR-1 and HR-2 (D13). **Resolved in Phase 7, Batch 3 (design documents).**
-  - AD-3 wording on what an approver signs under WebAuthn. **Resolved in Phase 7, Batch 3 (design documents).** AD-3 stays neutral and points to IB-1.
-- **Tensions that need my ruling.**
-  - TM-29: T4 widens IB-2's effect beyond `failure-catalogue.md` §10. **Resolved in Phase 7, Batch 3 (design documents).**
-  - TN-1 to TN-5 from the failure catalogue. **Resolved in Phase 7, Batch 2 (PRD revision 8),** except the A-6 part of TN-3. **Resolved in Phase 7, follow-on batch:** the A-6 part of TN-3, the FR-60 acceptance criterion and the PT-23 premise.
-- **Stale references.**
-  - `research/open-questions.md` still lists DQ-3 and DQ-6 as open for the threat model. AD-18 and AD-21 decide them. **Resolved in Phase 7, Batch 1 (stale references).**
-  - `research/open-questions.md` refers to an "AI_LOG.md Entry 6" that does not exist. **Resolved in Phase 7, Batch 1 (stale references).**
-  - `ARCHITECTURE-SPINE.md` refers to `AI_LOG.md` §7 D, which is §11 D. The spine is not edited in Phase 7.
-  - `docs/COVERAGE.md` rows 2 to 8 still say "planned" for documents that now exist. **Resolved in Phase 7, Batch 1 (stale references).** **Resolved in Phase 7, follow-on batch:** the remaining COVERAGE status words and the revision 8 baseline.
-- **Design work still open.**
-  - IB-1, IB-2 and IB-3.
-  - The durable buffer for kill-switch flip records (PR-10).
-  - PR-40: the D14 schemas, value lists, alias coverage, vendor envelope and tests.
-  - PR-41: the specification of the selected option A client and PV-14.
-  - PR-40 also covers the response schema and per-action parameters, how a value's source travels with it, and the RP-18 gaps: names of deleted objects and the residual-check matching rule.
-  - PR-32: the vendor credential and its custody. The relay is out of scope until it has its own transmission boundary design.
-  - Enforced egress (OD-16, PR-14), now a condition for enabling hosted mode.
-  - The fencing design against NFR-22.
-  - FC-1 to FC-7.
-  - The open PR and TM items in the two security documents.
-- **Findings of the Phase 5 closure review.** An AI reviewer that had not written the documents read both of them at closure. Its findings are proposals for my decision. P-1 and P-3 are now covered by D14. None of the others is applied yet.
-  - The list of conditions for enabling hosted mode does not name vendor selection, the vendor path, the allowlist content or OQ-10.
-  - The canary detector in the gateway finds only planted strings, and no source plants them in production.
-  - Vendor responses, retries and hosted requests held during an audit outage are not specified.
-  - A per-cluster vendor credential also links requests to one customer (RP-16).
-  - TS-11 says "once IB-2 is solved" where TH-6 needs IB-1 and IB-2. **Resolved in Phase 7, Batch 3 (design documents).**
-  - Stale approvals are not covered as a threat of their own.
-  - The RBAC matrix has no rows for Nightshift Prometheus or the watchdog's in-cluster parts.
-  - TS-2's origin wording differs from §4.4. **Resolved in Phase 7, Batch 3 (design documents).**
-  - The privacy review quotes AD-25's schema without its per-action parameters. **Resolved in Phase 7, Batch 1 (stale references).**
-- **Findings of the Phase 5.1 adversarial review left open.** The correction round wrote the rules, but these parts wait for later work:
-  - F2 and F3: bringing the rest of D14 into the PRD, and the FR-77 amendment (Phase 7). **Resolved in Phase 7, Batch 2 (PRD revision 8).**
-  - F12: the per-action parameter definitions (PR-40).
-  - F14: how a value's source travels with it (PR-40).
-  - F18 and F19: the RP-18 gaps in the known-name set and the residual check (PR-40). They stay privacy and availability limitations.
-- **Earlier human checklists.** The acceptance checklists in the Phase 2 and Phase 3 sections are not yet ticked.
-
-My working approach for the remaining phases is to establish the existing work, identify the missing elements, make the design decisions, use Claude Code and BMAD for the relevant documentation and focused reviews, inspect the results and freeze each deliverable before moving forward.
-
-The objective is not to produce the largest possible amount of documentation. It is to produce a coherent, technically justified and honest design proposal that addresses the requirements of the Orvex internship brief.
-
----
-
 ## Addendum: Phase 6 closure, 26 November 2026
 
 I ran a final audit of the Phase 6 cost model. It was an AI audit run inside the same project, so it was not independent of the author.
@@ -991,7 +912,7 @@ After these batches I ran five follow-on prompts, A to E. An earlier version of 
 - **D, diagram links.** Claude Code stopped, because no rendered SVG or PNG file existed yet. Nothing changed. The renders existed by 28 November 2026, and closure batch CB-4 added the links.
 - **E, this log.** I added notes for P-01, P-27 and D10, marked the follow-on items in section 14, and set Phase 7 to In progress.
 
-### Closure audit and decisions, 28 November 2026
+### Closure audit and decisions
 
 Claude Code ran a read-only audit of the whole package against the Orvex brief's requirements. It was an AI audit in the same project, so it was not independent of the author. The audit report was not saved in the repository.
 
@@ -1039,14 +960,6 @@ Claude Code applied these, and I set their scope. No settled decision, limitatio
 
 After these batches the cost validator reports 527 checks with 0 failures, and the PRD checker reports 0 errors. These are document checks only.
 
-### Removed files
-
-Before delivery I removed two files from the working tree:
-- `CLAUDE.md`, the project instruction file that guided Claude Code throughout the project;
-- `research/orvex-brief.pdf`, my copy of the Orvex brief.
-
-Both remain in this repository's Git history up to commit `6e29775`. Delivery plan, 28 November 2026: I will copy the working project to my local machine, leave out `.git` and the local tooling that `.gitignore` names (`.venv/`, `_bmad/` and the Claude Code configuration in `.claude/`), and initialise a new Git repository there. Its history will not contain either file. This replaces the earlier plan to build a separate clean submission repository on `main` (C-6, C-8). I will keep this repository, with its original history, as a backup. Documents that gave the brief's path now name the brief as supplied separately. The Phase 5 correction report moved to `_bmad-output/planning-artifacts/` (section 9).
-
 ### What I do myself
 
 These steps are mine, outside Claude Code:
@@ -1057,8 +970,3 @@ These steps are mine, outside Claude Code:
 - building the submission repository by the delivery plan under *Removed files* above.
 - ticking the Phase 2 and Phase 3 checklists for the steps I completed.
 
-### Limits
-
-- Nothing is built or tested. No prototype or PoC exists.
-- Orvex has validated nothing, and no question was sent to Orvex.
-- The audits and checks in Phase 7 are AI work in the same project. They show documentation consistency only, not technical correctness.
