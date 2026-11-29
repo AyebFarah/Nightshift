@@ -31,7 +31,7 @@ The work has progressed through the following stages:
 | Phase 5.1 | D14 review and bounded correction round | CLOSED — CONDITIONAL PASS |
 | Phase 6 | Cost model | Closed |
 | Phase 6 closure | Wording corrections and final audit | CLOSED, CONDITIONAL PASS on documentation |
-| Phase 7 | Final consistency and delivery | In progress. Final read-only audit and its corrections done on 28 November 2026. Delivery pending |
+| Phase 7 | Final consistency and delivery | Closed |
 
 ---
 
