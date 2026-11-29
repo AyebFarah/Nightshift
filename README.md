@@ -2,7 +2,7 @@
 
 An AI-assisted operations agent for Quornex Kubernetes clusters, designed to watch the stack, warn before failures, fix a short allowlist of safe problems and ask a person before anything risky.
 
-> **This is a design package, not a working prototype.** Nothing is built, deployed or tested. No PT-n verification scenario has run, and no measurement exists. The PRD (revision 8) has a **CONDITIONAL PASS** exit gate. It is not final and not approved for v1. Its review conditions are not all satisfied, and v1 sign-off is also blocked by 11 open questions. Orvex has validated no decision, and no question has been sent to Orvex.
+> **This is a design package, not a working prototype.** Nothing is built, deployed or tested. No PT-n verification scenario has run, and no measurement exists. The PRD (revision 8) has a **CONDITIONAL PASS** exit gate.
 
 ## Contents
 
@@ -123,7 +123,6 @@ Every control above is design intent. None is implemented, tested or enforced.
 | AI usage | [AI_LOG.md](AI_LOG.md): how Claude Code and BMAD were used, and which decisions Farah made or overruled |
 | Planning record | `_bmad-output/planning-artifacts/`: BMAD working files (reviews, the IR1 architecture decision, cost research, correction reports). Kept as a historical record and not maintained |
 
-The Orvex AI Intern Design Brief is supplied separately and is not kept in this repository.
 
 ## Document checks
 
@@ -138,15 +137,6 @@ python3 research/prd-checks/check_prd.py       # PRD IDs, traceability and the o
 - **`check_prd.py`** checks that every requirement has one trace row with a matching priority, that cited PT and other IDs are defined, that §13 *Blocks* matches §9 *Blocked by*, and that the OQ rows in the PRD and `research/open-questions.md` are identical.
 
 **What they do not prove.** They are verification aids, not part of Nightshift. They show that the documents are internally consistent. They do not show that any requirement is correct, implemented or tested, that the design works, or that the input prices and estimates are right. `validate.py` takes the unit prices as stated and does not check them against their sources.
-
-## Status and limitations
-
-- **Phase.** The design package is complete for review. Phase 7, final consistency and delivery, is in progress ([AI_LOG.md](AI_LOG.md) §2).
-- **Built and tested.** Nothing. No prototype or PoC was built (PRD §0, *Scope decision: no prototype*). The PT-n items are scenarios for a future build.
-- **PRD.** Revision 8, exit gate CONDITIONAL PASS, not approved for v1. 104 requirements (85 Must, 18 Should, 1 Could).
-- **Validation.** Decisions marked accepted are Farah's design decisions. None is validated by Orvex or seen by a customer.
-- **Assumptions.** Every `[ASSUMPTION]`, `[GUESS]` and `[OPEN]` label stays in force until measured or decided.
-- **Reviews.** Reviews and consistency audits were AI-assisted and done within the same project, so they are not independent.
 
 ## License
 
