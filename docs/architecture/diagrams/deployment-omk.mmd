@@ -1,0 +1,52 @@
+%% Deployment on OMK: per-node and per-cluster placement of Nightshift. The privacy gateway is the only exit. OMK CNI, storage class and Kubernetes versions are [OPEN].
+flowchart TB
+  subgraph OMK["OMK cluster, Kubernetes 1.30 or later [ASSUMPTION]"]
+    subgraph EveryNode["Every OMK node"]
+      AGENT["Node agent<br/>node_exporter, Fluent Bit<br/>makeup [PROPOSED]"]
+      SMART["SMART pod<br/>where it works without privileged: true"]
+      ACT["Node actuator"]
+    end
+    subgraph GPUNode["GPU node, local and hosted mode (CM-D1)"]
+      DP["GPU device plugin [PROPOSED]"]
+      GPUOP["GPU Operator, privileged, threat model [PROPOSED]"]
+      MS["Model server, no egress<br/>local mode: L2 and L3. Hosted mode: L2 only"]
+    end
+    subgraph NSNS["Nightshift namespace, once per cluster"]
+      CTL["Cluster controller, 1, no standby"]
+      EXE["Executor, 1 [ASSUMPTION]"]
+      ISS["Credential issuer, 1 [ASSUMPTION]"]
+      GATE["Executor write gate, at least 2"]
+      AUD[("Audit service, 1<br/>PersistentVolume [PROPOSED]")]
+      REC["Execution-record reconciler<br/>placement [OPEN]"]
+      PROM["Nightshift Prometheus [PROPOSED]"]
+      POLC["Sigstore policy-controller [PROPOSED]"]
+      FLUX["Flux controllers"]
+      KS[("Customer kill-switch resource")]
+      AK[("Customer approver key resource")]
+      GW["Privacy gateway, 1 [ASSUMPTION]<br/>the only exit"]
+    end
+  end
+  CENTRAL["Orvex central, hosting [OPEN]"]
+  SINK[("Customer anchor sink<br/>Ceph RGW Object Lock where available [PROPOSED]")]
+  HM["Hosted model, hosted mode only"]
+
+  AGENT --> CTL
+  CTL --> EXE
+  EXE --> ISS
+  EXE --> GATE
+  EXE --> ACT
+  CTL -.-> MS
+  CTL & EXE & ISS & GATE & ACT --> AUD
+  EXE & ACT --> KS
+  ISS --> KS
+  EXE & ISS & GATE & ACT -.-> AK
+  REC --> AUD
+  PROM --> AGENT
+  PROM --> SMART
+  CTL --> GW
+  EXE -->|"refusal reports"| GW
+  AUD --> GW
+  FLUX --> GW
+  GW -->|"cluster-initiated, outbound"| CENTRAL
+  GW -->|"anchors"| SINK
+  GW -->|"eligible L3 requests, hosted mode only"| HM

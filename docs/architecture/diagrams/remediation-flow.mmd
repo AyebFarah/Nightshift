@@ -1,0 +1,51 @@
+%% Remediation flow for one action, from detection to audit, through the enforcement points. Every message leaving the cluster passes the privacy gateway.
+sequenceDiagram
+  participant AG as Node agent
+  participant CTL as Cluster controller
+  participant AUD as Audit service
+  participant GW as Privacy gateway
+  participant APS as Approval service
+  participant APR as Customer approver and Orvex approver
+  participant EXE as Executor
+  participant ISS as Credential issuer
+  participant K8S as Kubernetes API
+  participant GATE as Executor write gate
+  participant ACT as Node actuator
+
+  AG->>CTL: Read-only signals
+  Note over CTL: L1 detects and decides in 5 s [GUESS]. A model call is capped at 30 s and never blocks L1
+  CTL->>AUD: Incident record
+  CTL->>AUD: Intent record. The audit service checks the current epoch
+  AUD-->>CTL: Acknowledged. No action runs without it (NFR-19)
+  opt Approval required
+    CTL->>GW: Approval request, L1-generated fields only
+    GW->>APS: Approval request, cluster-initiated
+    Note over APS: Builds the snapshot once, against the last bundle version the cluster reported
+    APS->>APR: Request with the decision snapshot
+    APR->>APS: Each approver signs the snapshot hash. Verification depends on IB-1 [OPEN]
+    APS-->>GW: Complete token set, over the cluster-initiated stream
+    GW-->>CTL: Token set
+  end
+  CTL->>EXE: Action request with epoch, idempotency key, trigger, advisory class, snapshot and set
+  Note over EXE: Own checks. Epoch, kill switches, lease, hold state, grant lookup, safety controls
+  EXE->>ISS: Credential request. Field list [OPEN] (F12)
+  Note over ISS: Own checks. Class from live impact, grant lookup, lease, hold state, kill switches, action closed and halted records
+  ISS->>AUD: Append single-use record, indexed by cluster, action and target
+  ISS->>K8S: TokenRequest for the executor ServiceAccount
+  ISS-->>EXE: COSE authorisation record and per-action token
+  alt API write
+    EXE->>K8S: Write with the per-action token
+    K8S->>GATE: AdmissionReview for the executor identity
+    GATE->>AUD: Read the single-use record for cluster, action and target
+    Note over GATE: Ownership, live impact and a consumed set or automatic credential. Affected-pod-set, grant and assertion checks not claimed until IB-1 and IB-2 are solved [OPEN]. The read is usable only once IB-2 gives a lookup key [OPEN]
+    GATE-->>K8S: Allow or deny
+  else Host action
+    EXE->>ACT: Host command over gRPC with mTLS, snapshot bytes [ASSUMPTION]
+    ACT->>AUD: Read action closed and action halted records
+    Note over ACT: Own checks. Re-encodes the snapshot, grant rule, lease, hold state, kill switches. Writes its node-local execution record
+    Note over ACT: The actuator's execution record is node-local. The reconciler reads it (NFR-20)
+  end
+  Note over CTL,EXE: Verification (FR-17) and rollback (FR-18) follow. After a refused write or a kill-switch stop, no automatic rollback runs and the action stops in its safe state and escalates. Per-entry safe states are proposed in the failure catalogue section 7. Other per-entry details stay open.
+  EXE->>AUD: Execution record, then action closed record
+  Note over EXE,AUD: A refusal at any point is audited. The executor reports it to the approval service through the privacy gateway. The controller re-proposes after a cancel
+  AUD->>GW: Chain head anchors at least every 5 min [GUESS]

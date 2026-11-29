@@ -1,0 +1,61 @@
+%% Component architecture inside one customer cluster: the observe, decide and act loop, the four enforcement points, and the privacy gateway as the only exit.
+flowchart TB
+  subgraph Node["Every node"]
+    AGENT["Node agent<br/>node_exporter, Fluent Bit, read-only"]
+    SMART["SMART pod, OMK only, never privileged"]
+    ACT["Node actuator<br/>enforcement point, only host writer"]
+  end
+  subgraph Decide["Observe and decide"]
+    PROM["Nightshift Prometheus [PROPOSED]"]
+    CTL["Cluster controller<br/>read-only RBAC, advisory policy class, L1 to L3"]
+    MS["Model server, no egress<br/>local mode: L2 and L3. Hosted mode: L2 only (CM-D1)"]
+  end
+  subgraph Boundary["Enforcement boundary, deny by default"]
+    EXE["Executor<br/>only API writer"]
+    ISS["Credential issuer<br/>only writer of single-use records"]
+    GATE["Executor write gate<br/>at least 2 replicas"]
+  end
+  K8S["Kubernetes API"]
+  AUD[("Audit service<br/>hash chain, intent records, epochs,<br/>single-use records, pushed and leased state,<br/>action closed and action halted records")]
+  KS[("Customer kill-switch resource")]
+  AK[("Customer approver key resource")]
+  REC["Execution-record reconciler<br/>placement [OPEN]"]
+  POLC["Sigstore policy-controller [PROPOSED]"]
+  FLUX["Flux controllers"]
+  GW["Privacy gateway<br/>the only exit"]
+  OUT["Outside the cluster<br/>Orvex central, approval service, watchdog,<br/>notification channels, anchor sink, hosted model"]
+
+  PROM -->|"scrape"| AGENT
+  PROM -->|"scrape"| SMART
+  AGENT -->|"signals"| CTL
+  PROM -->|"metrics"| CTL
+  CTL -.->|"model call, capped at 30 s"| MS
+  CTL -->|"read-only watch"| K8S
+  CTL -->|"action request with epoch, idempotency key, trigger"| EXE
+  EXE -->|"credential request"| ISS
+  ISS -->|"TokenRequest for the executor ServiceAccount"| K8S
+  EXE -->|"API write with per-action token"| K8S
+  K8S -->|"AdmissionReview for the executor identity"| GATE
+  K8S -->|"admission for Nightshift namespaces"| POLC
+  EXE -->|"host command, gRPC over mTLS"| ACT
+  ISS -->|"appends single-use record"| AUD
+  GATE -->|"reads single-use record"| AUD
+  CTL -->|"incident, intent and approval records"| AUD
+  EXE -->|"execution, action closed and action halted records"| AUD
+  ACT -->|"reads action closed and action halted records"| AUD
+  EXE -->|"reads"| KS
+  ACT -->|"reads"| KS
+  ISS -->|"reads at credential issue"| KS
+  ISS -.->|"verifies customer half"| AK
+  EXE -.->|"verifies customer half"| AK
+  GATE -.->|"verifies customer half"| AK
+  ACT -.->|"verifies customer half"| AK
+  REC -->|"compares records"| AUD
+  REC -.->|"node-local logs"| ACT
+  CTL -->|"approval requests, L1 fields only"| GW
+  EXE -->|"refusal reports"| GW
+  AUD -->|"anchors"| GW
+  GW -->|"writes lease, revocation list, hold state, Orvex kill switch"| AUD
+  EXE & ISS & ACT -.->|"read lease, revocation list, hold state, Orvex kill switch"| AUD
+  FLUX -->|"registry traffic, path [OPEN]"| GW
+  GW -->|"cluster-initiated, outbound"| OUT

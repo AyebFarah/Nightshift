@@ -1,0 +1,42 @@
+%% System context: Nightshift in one customer cluster, the people around it and Orvex central. The privacy gateway is the only exit.
+flowchart LR
+  CA["Customer approver"]
+  CAD["Customer admin role"]
+  OA["Orvex approver"]
+  subgraph Cluster["Customer cluster, OMK or EKS"]
+    NS["Nightshift in-cluster components<br/>observe, decide and act, audit service"]
+    KS[("Customer kill-switch resource")]
+    AK[("Customer approver key resource")]
+    GW["Privacy gateway<br/>the only exit, AD-22"]
+  end
+  subgraph Central["Orvex central, hosting [OPEN]"]
+    APS["Approval service"]
+    LEASE["Lease service"]
+    RULES["Fleet rule pipeline and fleet rule channel"]
+    REL["Release pipeline"]
+    ORCH["Rollout orchestrator [PROPOSED]"]
+    WD["Watchdog"]
+    KEYS["Key custody"]
+    USE["Usage collection"]
+  end
+  SINK[("Customer anchor sink")]
+  HM["Hosted model, hosted mode only"]
+  NOTE["Notification channels"]
+  CAD -->|"writes"| KS
+  CAD -->|"writes"| AK
+  NS -->|"reads"| KS
+  NS -->|"reads"| AK
+  NS -->|"all outbound traffic"| GW
+  GW -->|"cluster-initiated, outbound"| APS
+  GW -->|"cluster-initiated, outbound"| LEASE
+  GW -->|"cluster-initiated, outbound"| RULES
+  GW -->|"cluster-initiated, outbound"| REL
+  GW -->|"cluster-initiated, outbound"| WD
+  GW -->|"cluster-initiated, outbound"| USE
+  GW -->|"anchors"| SINK
+  GW -->|"L1-selected fields only"| HM
+  GW -->|"L1-generated fields only"| NOTE
+  CA -->|"signs the snapshot hash"| APS
+  OA -->|"signs the snapshot hash"| APS
+  REL --- ORCH
+  KEYS --- REL

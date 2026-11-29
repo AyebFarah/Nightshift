@@ -1,0 +1,50 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Databases and generated data
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.bak
+.claude/settings.local.json
+
+# Personal BMAD install answers (kept locally, not submitted)
+_bmad/config.user.toml
+# Local BMAD tooling and configuration
+_bmad/
+# Local BMAD planning artifacts
+_bmad-output/
+
+# Local audit reports
+research/phase-7-audit-verification.md
+# Local Claude Code configuration
+.claude/
